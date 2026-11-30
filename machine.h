@@ -39,6 +39,12 @@
 	#include "machine/default_machine.h"
 #endif
 
+/* Settings of the PCB that every source file needs, machine/pcb/<PCB>.h if
+ * the PCB has one (the Makefile passes its path) */
+#ifdef MACHINE_PCB_HEADER
+#include MACHINE_PCB_HEADER
+#endif
+
 #define RTL8370 0x70
 #define RTL8372 0x72
 #define RTL8373 0x73
