@@ -11,6 +11,29 @@
 #endif
 #define MACHINE_PCB_INFO MACHINE_STR(MACHINE_PCB_NAME)
 
+// MDI pair polarity of the four internal PHYs, one argument per PHY (port 1
+// first). An invalid argument is caught at compile time the same way I2CBUS()
+// does it.
+//
+// A board that does not care leaves the field at zero, which means "not
+// overridden" and keeps the reset default. The bit cannot simply default to
+// MDI_DEFAULT in MACHINE_COMMON_SETTING because SDCC rejects a board that
+// overrides an already specified initializer (error 203).
+#define MDI_DEFAULT  0x0c
+#define MDI_CFG_SET  0x10
+#define MDI_STRAIGHT 0
+#define MDI_SWAPPED  1
+#define MDI_CFG_VALID(p) (0 * sizeof(char[((p) == MDI_STRAIGHT || (p) == MDI_SWAPPED) ? 1 : 0]))
+#define MDI_CFG(p1, p2, p3, p4) \
+	((uint8_t)(MDI_CFG_SET | (p1) | ((p2) << 1) | ((p3) << 2) | ((p4) << 3) | \
+		   MDI_CFG_VALID(p1) | MDI_CFG_VALID(p2) | MDI_CFG_VALID(p3) | MDI_CFG_VALID(p4)))
+// Register value to write: the configured polarity, or the reset default.
+#define MDI_CFG_VALUE(cfg) ((cfg) ? (uint8_t)((cfg) & 0x0f) : MDI_DEFAULT)
+
+
+// rtl8261_sds_inv flags, the RTL8261BE datasheet names
+#define RTL8261_HSO_INV 0x80	// PHY to switch
+#define RTL8261_HSI_INV 0x40	// switch to PHY
 
 #ifndef MACHINE_CHIPSET
 	#include "machine/default_machine.h"
@@ -159,6 +182,12 @@ struct machine {
 	// port and the peer's; STP gives it the lowest path cost
 	uint8_t peer_link;
 	uint8_t peer_link_remote;
+	// Copper PHY MDI pair polarity, built with MDI_CFG(). Zero means "not
+	// overridden" and keeps the reset default, which every board without
+	// mirrored pairs relies on.
+	uint8_t mdi_cfg;
+	// RTL8261BE SerDes lane polarity (MMD30 0xc1) per board, 0 = no inversion
+	uint8_t rtl8261_sds_inv;
 };
 
 struct machine_runtime

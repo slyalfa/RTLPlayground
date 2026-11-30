@@ -213,28 +213,6 @@ bool is_url_word_x(__xdata uint8_t *uri_str_p, __xdata uint8_t *src_str_p)
 }
 
 
-bool is_word_x(__xdata uint8_t * lhs_str_p, __xdata uint8_t * rhs_str_p)
-{
-	uint8_t u, c;
-
-	while (1) {
-		u = *lhs_str_p++;
-		c = *rhs_str_p++;
-
-		if (c == NUL) {
-			/* ';' separates cookies in a Cookie header, so it ends a value too. */
-			if (u != NUL && u != ' ' && u != '\t' && u != ':' && u != '?' && u != '=' && u != '\n' && u != '\r' && u != ';')
-				return false;
-			return true;
-		}
-
-		if (c != u) {
-			return false;
-		}
-	}
-}
-
-
 uint8_t parse_short(__xdata uint8_t *p)
 {
 	uint8_t err = 1;
@@ -317,11 +295,13 @@ __xdata uint8_t *scan_header(__xdata uint8_t * __xdata p)
 			 * cookies in any order. Match "session" not "session=" -
 			 * is_word() requires a separator after the match and '=' is
 			 * one, so this also rejects a longer key like "sessionx". */
+			uint8_t name_start = 1;
 			while (*v && *v != '\r' && *v != '\n') {
-				if (is_word(v, "session")) {
+				if (name_start && is_word(v, "session")) {
 					session = v + 8;	/* past "session=" */
 					break;
 				}
+				name_start = *v == ' ' || *v == ';';
 				v++;
 			}
 		}
@@ -461,12 +441,16 @@ uint8_t stream_upload(void)
 		// Have we reached the end of the part?
 		if (!boundary[bindex]) {
 			s->tstate = TSTATE_NONE;
+			if (uptr + write_len > (uint32_t)FIRMWARE_UPLOAD_START * 2)
+				goto past_area;
 			dbg_string("len 2: "); dbg_short(write_len); dbg_char(' ');
-			flash_region.addr = uptr;
-			flash_region.len = write_len;
-			flash_write_bytes(flash_buf);
-			uptr += write_len;
-			write_len = 0;
+			if (write_len) {
+				flash_region.addr = uptr;
+				flash_region.len = write_len;
+				flash_write_bytes(flash_buf);
+				uptr += write_len;
+				write_len = 0;
+			}
 			if (verify_crc) {
 				dbg_string("CRC16: "); dbg_short(crc_final); dbg_char('\n');
 				// Both bodies are 33 bytes; Content-Length lets the
@@ -487,10 +471,12 @@ uint8_t stream_upload(void)
 				}
 			}
 			// Make sure there is a 0 at the end of the uploaded data
-			flash_buf[0] = 0;
-			flash_region.addr = uptr;
-			flash_region.len = 1;
-			flash_write_bytes(flash_buf);
+			if (uptr < (uint32_t)FIRMWARE_UPLOAD_START * 2) {
+				flash_buf[0] = 0;
+				flash_region.addr = uptr;
+				flash_region.len = 1;
+				flash_write_bytes(flash_buf);
+			}
 			if (upload_settings.bptr >= upload_settings.plen)
 				return 0;
 			return 1;
@@ -517,6 +503,7 @@ uint8_t stream_upload(void)
 				 * keeps writing, and on a flash exactly this size the address
 				 * wraps onto the running image at zero. */
 				if (uptr >= (uint32_t)FIRMWARE_UPLOAD_START * 2) {
+past_area:
 					print_string("Upload runs past the image area! Aborting.\n");
 					slen = strtox(outbuf, "HTTP/1.1 400 Bad Request\r\nContent-Length: 30\r\n"
 						"Content-Type: text/plain\r\n\r\n"
@@ -766,7 +753,8 @@ void handle_post(uint16_t body_off)
 		// Find end of request path
 		while (*p && !is_separator(*p))
 			p++;
-		*p++ = NUL;
+		if (*p)
+			*p++ = NUL;
 
 		// Find end of request header
 		boundary[0] =NUL;
@@ -956,6 +944,8 @@ void httpd_appcall(void)
 		dbg_string("Connected...\n");
 		s->tstate = TSTATE_NONE;
 		s->fw_reset_pending = 0; // explicitly initialize reused XDATA appstate
+		if (uip_newdata())
+			goto newdata;
 	} else if (uip_closed()) {
 		dbg_string("Connection closed\n");
 		s->tstate = TSTATE_CLOSED;
@@ -1033,6 +1023,7 @@ void httpd_appcall(void)
 			goto do_send;
 		}
 	} else if (uip_newdata() && s->tstate != TSTATE_TX) {
+newdata:
 		cont_len = 0;
 		dbg_char('<'); dbg_short(uip_len); dbg_char('\n');
 		__xdata uint8_t *p = uip_appdata;

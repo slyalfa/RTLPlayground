@@ -241,7 +241,7 @@ var LANG = {
         v_nomember: "Select at least one member port (or delete the VLAN instead)",
         v_vid_first: "Enter a VLAN ID first",
         v_mgmt_q: "Set VLAN {n} as management VLAN?",
-        v_vid_err: "VLAN ID already exists",
+        v_vid_dup: "VLAN ID already exists",
         v_mgmt_d: "The switch will start tagging its own traffic with that VLAN. If the port you are connected through does not carry it, this page becomes unreachable and the setting can only be undone over the console.",
         v_mgmt_tt: "The management VLAN cannot be deleted, you need to assign management to another VLAN first.",
         l2_title: "MAC address table",
@@ -385,7 +385,7 @@ var LANG = {
         sy_ntpint_err: "Poll interval must be 1-1440",
         sy_time_note: "The switch has no battery backed clock: the time is lost at every restart and set again from the NTP server once the network is up. Save to flash to keep the settings.",
         sy_sysport_err: "Syslog port must be 1-65535",
-        sy_pw_len: "Password: 1-20 characters",
+        sy_pw_len: "Password: 1-20 bytes",
         sy_pw_space: "Password cannot contain spaces",
         sy_pw_match: "Passwords do not match",
         sy_pw_q: "Change admin password?",
@@ -396,8 +396,8 @@ var LANG = {
         sy_bytes: "bytes",
         cw_title: "Write this startup configuration?",
         cw_save_title: "Save running configuration to flash?",
-        cw_info: "{n} / 2048 bytes, replayed line by line on every boot",
-        cw_toolarge: "Too large: the config sector accepts at most 2048 bytes. Remove lines first.",
+        cw_info: "{n} / 4095 bytes, replayed line by line on every boot",
+        cw_toolarge: "Too large: the config sector accepts at most 4095 bytes. Remove lines first.",
         cw_longline: "Line {n} is {m} bytes long: the switch can only replay lines up to 126 bytes and would skip it on boot, so the write is refused. Shorten it first.",
         cw_unknown: "Not in the known config grammar (will still be written): ",
         cw_empty: "(empty)",
@@ -432,7 +432,8 @@ var LANG = {
         fw_done: "The switch verified the image and rebooted into it. The session was reset, so you will be asked to log in again.",
         fw_login: "Go to login",
         fw_rebooting: "switch is rebooting...",
-        fw_timeout: "switch has not come back after 150 s: check power / serial console"
+        fw_timeout: "switch has not come back after 150 s: check power / serial console",
+        fw_toosmall: "Updates via HTTP are not supported on flash sizes < 1MB"
     },
     ja: {
         nav_dash: "ダッシュボード",
@@ -707,7 +708,7 @@ var LANG = {
         sy_dhcp_d: "スイッチは DHCP でアドレスを要求します。再接続するには新しい IP を確認する必要があります。",
         sy_sysip_err: "syslog サーバー IP が無効です",
         sy_sysport_err: "syslog ポートは 1〜65535 の範囲で指定してください",
-        sy_pw_len: "パスワード: 1〜20 文字",
+        sy_pw_len: "パスワード: 1〜20 バイト",
         sy_pw_space: "パスワードに空白は使えません",
         sy_pw_match: "パスワードが一致しません",
         sy_pw_q: "管理者パスワードを変更しますか?",
@@ -718,8 +719,8 @@ var LANG = {
         sy_bytes: "バイト",
         cw_title: "この起動設定を書き込みますか?",
         cw_save_title: "実行中の設定をフラッシュに保存しますか?",
-        cw_info: "{n} / 2048 バイト、起動のたびに 1 行ずつ実行されます",
-        cw_toolarge: "サイズ超過: 設定セクタは最大 2048 バイトです。先に行を削除してください。",
+        cw_info: "{n} / 4095 バイト、起動のたびに 1 行ずつ実行されます",
+        cw_toolarge: "サイズ超過: 設定セクタは最大 4095 バイトです。先に行を削除してください。",
         cw_longline: "{n} 行目は {m} バイトです: スイッチが起動時に実行できる行は 126 バイトまでで、この行は読み飛ばされるため、書き込みを拒否します。先に短くしてください。",
         cw_unknown: "既知の設定文法に含まれない行 (そのまま書き込まれます): ",
         cw_empty: "(空)",
@@ -753,7 +754,8 @@ var LANG = {
         fw_done: "スイッチはイメージを検証し、新しいイメージで再起動しました。セッションがリセットされたため、再度ログインが必要です。",
         fw_login: "ログインへ",
         fw_rebooting: "スイッチを再起動中...",
-        fw_timeout: "150 秒経ってもスイッチが復帰しません。電源 / シリアルコンソールを確認してください"
+        fw_timeout: "150 秒経ってもスイッチが復帰しません。電源 / シリアルコンソールを確認してください",
+        fw_toosmall: "フラッシュサイズが1MB未満の場合、HTTP経由の更新はサポートされていません"
     },
     zh: {
         nav_dash: "仪表盘",
@@ -1106,7 +1108,7 @@ var LANG = {
         sy_ntpint_err: "轮询间隔必须为 1-1440",
         sy_time_note: "交换机没有电池供电的时钟：每次重启都会丢失时间，网络连通后会从 NTP 服务器重新获取时间。保存到 Flash 以保留这些设置。",
         sy_sysport_err: "syslog 端口范围为 1-65535",
-        sy_pw_len: "密码: 1-20 个字符",
+        sy_pw_len: "密码: 1-20 字节",
         sy_pw_space: "密码不能包含空格",
         sy_pw_match: "两次输入的密码不一致",
         sy_pw_q: "修改管理员密码?",
@@ -1117,8 +1119,8 @@ var LANG = {
         sy_bytes: "字节",
         cw_title: "写入此启动配置?",
         cw_save_title: "将运行配置保存到 Flash?",
-        cw_info: "{n} / 2048 字节，每次启动时逐行执行",
-        cw_toolarge: "过大: 配置扇区最多容纳 2048 字节。请先删除部分行。",
+        cw_info: "{n} / 4095 字节，每次启动时逐行执行",
+        cw_toolarge: "过大: 配置扇区最多容纳 4095 字节。请先删除部分行。",
         cw_longline: "第 {n} 行有 {m} 字节: 交换机启动时只能执行不超过 126 字节的行，该行会被跳过，因此拒绝写入。请先缩短该行。",
         cw_unknown: "不属于已知配置语法的行 (仍会写入): ",
         cw_empty: "(空)",
@@ -1153,7 +1155,8 @@ var LANG = {
         fw_done: "交换机已校验镜像并以新镜像重启。会话已重置，需要重新登录。",
         fw_login: "前往登录",
         fw_rebooting: "交换机正在重启...",
-        fw_timeout: "150 秒后交换机仍未恢复: 请检查电源 / 串口控制台"
+        fw_timeout: "150 秒后交换机仍未恢复: 请检查电源 / 串口控制台",
+        fw_toosmall: "闪存容量小于 1MB 时，不支持通过 HTTP 更新"
     },
     es: {
         nav_dash: "Panel",
@@ -1427,7 +1430,7 @@ var LANG = {
         sy_dhcp_d: "El switch solicita una dirección mediante DHCP. Deberás encontrar su nueva IP para reconectar.",
         sy_sysip_err: "IP del servidor syslog no válida",
         sy_sysport_err: "El puerto de syslog debe estar entre 1 y 65535",
-        sy_pw_len: "Contraseña: 1-20 caracteres",
+        sy_pw_len: "Contraseña: 1-20 bytes",
         sy_pw_space: "La contraseña no puede contener espacios",
         sy_pw_match: "Las contraseñas no coinciden",
         sy_pw_q: "¿Cambiar la contraseña de administrador?",
@@ -1438,8 +1441,8 @@ var LANG = {
         sy_bytes: "bytes",
         cw_title: "¿Escribir esta configuración de inicio?",
         cw_save_title: "¿Guardar la configuración en ejecución en flash?",
-        cw_info: "{n} / 2048 bytes, reaplicada línea a línea en cada arranque",
-        cw_toolarge: "Demasiado grande: el sector de configuración admite como máximo 2048 bytes. Elimina líneas primero.",
+        cw_info: "{n} / 4095 bytes, reaplicada línea a línea en cada arranque",
+        cw_toolarge: "Demasiado grande: el sector de configuración admite como máximo 4095 bytes. Elimina líneas primero.",
         cw_unknown: "No está en la gramática de configuración conocida (aun así se escribirá): ",
         cw_empty: "(vacío)",
         cw_writing: "Escribiendo configuración...",
@@ -1555,7 +1558,8 @@ var LANG = {
         sy_ntpint_err: "El intervalo de consulta debe ser 1-1440",
         sy_time_note: "El switch no tiene reloj con batería: la hora se pierde en cada arranque y se vuelve a fijar desde el servidor NTP cuando la red está lista. Guarda en flash para conservar los ajustes.",
         cw_longline: "La línea {n} mide {m} bytes: el switch solo puede ejecutar líneas de hasta 126 bytes y la saltaría al arrancar, así que se rechaza la escritura. Acórtala primero.",
-        fw_other: "Esta imagen no se compiló para este switch ({m}): los pines de SFP, LEDs y botones pueden no coincidir. Súbela solo si estás seguro."
+        fw_other: "Esta imagen no se compiló para este switch ({m}): los pines de SFP, LEDs y botones pueden no coincidir. Súbela solo si estás seguro.",
+        fw_toosmall: "Las actualizaciones a través de HTTP no son compatibles con tamaños de memoria flash inferiores a 1 MB"
     },
     fr: {
         nav_dash: "Tableau de bord",
@@ -1565,6 +1569,7 @@ var LANG = {
         nav_vlan: "LANs virtuels",
         nav_l2: "Table MAC",
         nav_mirror: "Mise en mirroir",
+        nav_isolate: "Isolation",
         nav_lag: "Aggrégation",
         nav_eee: "Energie",
         nav_bw: "Bande passante",
@@ -1705,6 +1710,25 @@ var LANG = {
         lldp_portname: "Nom du port",
         lldp_nb: "Voisin",
         lldp_enable: "Envoi de trames",
+        stp_pcs: "Coût du chemin",
+        stp_pcs_long: "Long (32 bit)",
+        stp_pcs_short: "Court (16 bit)",
+        stp_bh: "BPDUs avec STP désactivé",
+        stp_bh_flood: "Saturer",
+        stp_bh_filter: "Filtrer",
+        stp_r4: "Archiver",
+        stp_times: "Age maximum / Délay de renvoi",
+        stp_proto: "Protocole",
+        stp_nolink: "pas de lien",
+        stp_lasttc: "dernier",
+        stp_mcheck: "Tester",
+        stp_mcheck_t: "Renvoyer RST BPDUs pour savoir si le voisinage requiert toujours 802.1D",
+        stp_cnt: "Compteurs",
+        stp_crx: "BPDUs reçus",
+        stp_ctx: "BPDUs envoyés",
+        stp_ctrx: "TC reçus",
+        stp_cttx: "TC envoyés",
+        stp_cage: "Dernier BPDU [s]",   
         st_title: "Statiqtique du port",
         st_h: "cumul depuis le démarrage",
         st_txg: "TX OK",
@@ -1729,15 +1753,19 @@ var LANG = {
         v_mgmt_none: "détagué",
         v_editor: "Editeur de VLAN",
         v_optional: "optionel",
-        v_setmgmt: "Mette en VLAN de management",
+        v_setmgmt_q: "Positionner {n} comme ID de management?",
         v_setmgmt_t: "Mettre celui-ci en VLAN de management",
         v_member: "Membre",
         v_pvid: "PVID",
+        v_add: "Ajouter un nouveau VLAN",
+        v_mgmt_c: "ATTENTION: Vous devez pouvoir accéder à ce VLAN pour gérer le commutateur.",
         v_legend: "U = Membre détagué (UnTagged), T = membre tagué (Tagged), - = non membre. PVID (Port VLan ID) assigne ce VLAN au trafic entrant non tagué.",
         v_accept: "Accepté",
         v_ing_all: "Tous",
         v_ing_apply: "Appliquer les filtes",
         v_del_t: "Supprimer le VLAN",
+        v_rename: "Renommer",
+        v_rename_t: "Renommer le VLAN",
         v_del_q: "Supprimer le VLAN {n}?",
         v_del_d: "Les ports conservent leur PVID tant qu'ils ne sont pas réassignés.",
         v_vid_err: "Entrez un identifiant VLAN (1-4094)",
@@ -1747,7 +1775,9 @@ var LANG = {
         v_nomember: "Selectionnez au moins un port membre (ou supprimez le VLAN)",
         v_vid_first: "Entrez un identifiant VLAN d'abord",
         v_mgmt_q: "Mettre ce VLAN {n} en tant que VLAN de management?",
+        v_vid_dup: "Cet ID de VLAN existe déjà",
         v_mgmt_d: "Ce commutateur commencera par taguer son propre trafic avec ce VLAN. Si le port avec lequel vous êtes connecté ne le permet pas, cette page deviendra inaccessible et les paramètres ne pourront plus être changés que via la console.",
+        v_mgmt_tt: "Le VLAN de management VLAN ne peut pas être supprimé, vous devez d’abord assigner un autre VLAN de management.",
         l2_title: "Table des adresses MAC",
         l2_filter: "filtre...",
         l2_flush: "Effacer les entrées apprises",
@@ -1773,6 +1803,18 @@ var LANG = {
         iso_legend: "La cellule du port lui-même est toujours autorisée. Une port de couleur rouge indique que celui-ci n'est que partiellement ouvert.",
         lag_hash: "Hachage:",
         lag_note: "Un groupe d'agrégation de Lien (LAG) nécessite au moins un membre pour être sauvegardé dans la configuration de démarrage; Utiliser un groupe vide fait office de remise à zero.",
+        lacp_heading: "LACP (802.3ad)",
+        lag_mode: "Mode",
+        lag_static: "Statique",
+        lacp_neg: "en négociation",
+        lacp_agg: "agrégation",
+        lacp_members: "membres actifs",
+        lacp_hint: "sélectionnez les ports candidats et Appliquez pour débuter la négotiation",
+        lacp_actor: "Acteur",
+        lacp_partner: "Partenaire",
+        lacp_rxstate: "RX état",
+        lacp_rx: "LACPDUs reçus",
+        lacp_psys: "Système partenaire",
         lag_clear_q: "Effacer l'agrégation {n}?",
         lag_clear_d: "Tous les ports membres vont redevenir normaux.",
         e_title: "Gestion énergétique des ports",
@@ -1872,7 +1914,7 @@ var LANG = {
         sy_ntpint_err: "L'intervalle de scrutation doit être compris entre 1 et 1440",
         sy_time_note: "Le commutateur n'a pas d'horloge sauvegardée par batterie: L'heure est donc perdue à chaque redémarrage et doit être récupérée grâce au serveur NTP une fois le réseau fonctionnel. Sauvegardez en mémoire flash pour enregistrer les paramètres.",
         sy_sysport_err: "Le port Syslog doit être compris entre 1 et 65535",
-        sy_pw_len: "Mot de passe : 1 à 20 caractères",
+        sy_pw_len: "Mot de passe : 1 à 20 octets",
         sy_pw_space: "Le mot de passe ne doit pas contenir d'espaces",
         sy_pw_match: "Les mots de passe ne correspondent pas",
         sy_pw_q: "Changer le mot de passe d'administration?",
@@ -1883,8 +1925,8 @@ var LANG = {
         sy_bytes: "bytes",
         cw_title: "Enregistrer cette configuration de démarrage?",
         cw_save_title: "Enregistrer la configuration active en mémoire flash?",
-        cw_info: "{n} / 2048 bytes, qui seront rejouées ligne par ligne à chaque redémarrage",
-        cw_toolarge: "Trop grand : La quota du secteur de démarrage ne peut excéder 2048 bytes. Supprimez des lignes.",
+        cw_info: "{n} / 4095 bytes, qui seront rejouées ligne par ligne à chaque redémarrage",
+        cw_toolarge: "Trop grand : La quota du secteur de démarrage ne peut excéder 4095 bytes. Supprimez des lignes.",
         cw_longline: "La ligne {n} est longue de {m} bytes: Le commutateur ne peut exécuter des lignes de plus de 126 bytes et les omettra donc au démarragee, l'écriture est refusé. Raccourcissez les d'abord.",
         cw_unknown: "Ne respecte pas la grammaire de configuration (sera néanmoins sauvegardé): ",
         cw_empty: "(vide)",
@@ -1919,7 +1961,8 @@ var LANG = {
         fw_done: "Le commutateur a vérifié l'image et vient de redémarrer. La session a été remise à zero, vous devez vous reconnecter.",
         fw_login: "Vers l'écran de connection",
         fw_rebooting: "Le commutateur redémarre...",
-        fw_timeout: "Le commutateur n'est plus joignable depuis 150 s: verifiez l'alimentation ou utilisez la console série"
+        fw_timeout: "Le commutateur n'est plus joignable depuis 150 s: verifiez l'alimentation ou utilisez la console série",
+        fw_toosmall: "Les mises à jour via HTTP ne sont pas prises en charge pour les mémoires flash de moins de 1 Mo"
     },
     de: {
         nav_dash: "Übersicht",
@@ -2274,7 +2317,7 @@ var LANG = {
         sy_ntp_err: "Hostname oder IPv4-Adresse des NTP-Servers eingeben",
         sy_ntpint_err: "Abfrageintervall muss zwischen 1 und 1440 liegen",
         sy_time_note: "Der Switch hat keine batteriegepufferte Uhr: Die Zeit geht bei jedem Neustart verloren und wird neu vom NTP-Server bezogen, sobald das Netzwerk bereit ist. Im Flash speichern, damit die Einstellungen erhalten bleiben.",
-        sy_pw_len: "Passwort: 1-20 Zeichen",
+        sy_pw_len: "Passwort: 1-20 Bytes",
         sy_pw_space: "Das Passwort darf keine Leerzeichen enthalten",
         sy_pw_match: "Die Passwörter stimmen nicht überein",
         sy_pw_q: "Admin-Passwort ändern?",
@@ -2285,8 +2328,8 @@ var LANG = {
         sy_bytes: "Bytes",
         cw_title: "Diese Startkonfiguration schreiben?",
         cw_save_title: "Laufende Konfiguration im Flash speichern?",
-        cw_info: "{n} / 2048 Bytes, wird bei jedem Start Zeile für Zeile ausgeführt",
-        cw_toolarge: "Zu gross: Der Konfigurationssektor fasst höchstens 2048 Bytes. Zuerst Zeilen entfernen.",
+        cw_info: "{n} / 4095 Bytes, wird bei jedem Start Zeile für Zeile ausgeführt",
+        cw_toolarge: "Zu gross: Der Konfigurationssektor fasst höchstens 4095 Bytes. Zuerst Zeilen entfernen.",
         cw_longline: "Zeile {n} ist {m} Bytes lang: Der Switch kann beim Start nur Zeilen bis 126 Bytes ausführen und würde sie überspringen, deshalb wird das Schreiben abgelehnt. Zuerst kürzen.",
         cw_unknown: "Nicht in der bekannten Konfigurationssyntax (wird trotzdem geschrieben): ",
         cw_empty: "(leer)",
@@ -2321,7 +2364,8 @@ var LANG = {
         fw_done: "Der Switch hat das Image geprüft und damit neu gestartet. Die Sitzung wurde zurückgesetzt, du wirst erneut zur Anmeldung aufgefordert.",
         fw_login: "Zur Anmeldung",
         fw_rebooting: "Switch startet neu...",
-        fw_timeout: "Der Switch ist nach 150 s nicht zurück: Stromversorgung / serielle Konsole prüfen"
+        fw_timeout: "Der Switch ist nach 150 s nicht zurück: Stromversorgung / serielle Konsole prüfen",
+        fw_toosmall: "Updates über HTTP werden bei Flash-Speichergrößen unter 1 MB nicht unterstützt"
     }
 };
 var rtlLang = (function() {
@@ -2613,6 +2657,7 @@ function modal(title, bodyEl, buttons) {
 
 function closeModal() {
     S.detail = null;
+    if (ctrPoll) ctrPoll.stop();
     $("mback").classList.remove("show")
 }
 $("mx").addEventListener("click", closeModal);
@@ -2764,20 +2809,21 @@ function Poller(fn, ms) {
 Poller.prototype.start = function() {
     if (this.on) return;
     this.on = true;
-    this.tick()
+    this.gen = (this.gen || 0) + 1;
+    this.tick(this.gen)
 };
 Poller.prototype.stop = function() {
     this.on = false;
     clearTimeout(this.t)
 };
-Poller.prototype.tick = function() {
+Poller.prototype.tick = function(gen) {
     var self = this;
-    if (!self.on) return;
+    if (!self.on || gen !== self.gen) return;
     var quiet = document.hidden || Date.now() - lastInput > IDLE_STOP_MS;
     var run = quiet ? Promise.resolve() : Promise.resolve().then(self.fn).catch(function() {});
     run.then(function() {
-        if (self.on) self.t = setTimeout(function() {
-            self.tick()
+        if (self.on && gen === self.gen) self.t = setTimeout(function() {
+            self.tick(gen)
         }, self.ms);
     });
 };
@@ -3311,15 +3357,15 @@ var SFPRATES = [
     ["1g", "1G"],
     ["100m", "100M"]
 ];
-var ADVSEL = {
-    63: "auto",
-    31: "auto",
-    32: "2g5",
-    16: "1g",
-    8: "100m full",
-    4: "100m half",
-    2: "10m full",
-    1: "10m half"
+
+// Map adv strings to dropdown values for forced speed detection
+var SPEED_MAP = {
+    "2.5G": "2g5",
+    "1G": "1g",
+    "100M-FD": "100m full",
+    "100M-HD": "100m half",
+    "10M-FD": "10m full",
+    "10M-HD": "10m half"
 };
 
 function speedLabel(s) {
@@ -3394,7 +3440,7 @@ function portsStatus() {
         if (mc) mc.textContent = parseInt(p.macs, 16) & 0x1fff;
         if (el) el.innerHTML = linkBadge(p);
         var sel = $("pspd" + i),
-            v = p.isSFP ? 0 : ADVSEL[parseInt(p.adv, 2)];
+            v = p.isSFP ? 0 : (p.adv && p.adv.length === 1 ? SPEED_MAP[p.adv[0]] : "auto");
         if (sel && v && document.activeElement !== sel) sel.value = v;
     });
 }
@@ -4365,9 +4411,13 @@ function validVlanName(n) {
 
 function addVlan() {
     var vid = parseInt($("nvlid").value, 10);
+    if (!(vid >= 1 && vid <= 4094)) {
+        toast(t("v_vid_err"), "err");
+        return;
+    }
     for (const r of $("vtable").tBodies[0].rows) {
         if (r.firstChild.firstChild.dataset.id == vid) {
-            toast(t("v_vid_err"), "err");
+            toast(t("v_vid_dup"), "err");
             return;
         }
     }
@@ -5128,8 +5178,8 @@ function bwLoad() {
 /* The bw command takes kbit/s and converts to 16-kbit register steps itself. */
 function bwHex(mbit) {
     var kbit = Math.round(mbit * 1000);
-    if (kbit < 16 || kbit > 10000000) return null;
-    var x = kbit.toString(16);
+    if (!(kbit >= 16 && kbit <= 10000000)) return null;
+    var x = kbit.toString(16).padStart(4, "0");
     return x.length % 2 ? "0" + x : x;
 }
 
@@ -5218,6 +5268,10 @@ function scApply(n) {
             u = $("scu" + ty + n).value,
             v = inp.value.trim(),
             want = "off";
+        if (inp.validity.badInput) {
+            toast(t("sc_err"), "err");
+            return;
+        }
         if (v !== "" && v !== "0") {
             var x = Number(v);
             if (!Number.isInteger(x) || x < 1 || (u === "pps" && x > 1048575) || (u === "kbps" && x > 10000000)) {
@@ -5386,8 +5440,9 @@ $("sy-sesstmo").addEventListener("change", function() {
 });
 $("sy-pwapply").addEventListener("click", function() {
     var a = $("sy-pw1").value,
-        b = $("sy-pw2").value;
-    if (a.length < 1 || a.length > 20) {
+        b = $("sy-pw2").value,
+        n = new Blob([a]).size;
+    if (n < 1 || n > 20) {
         toast(t("sy_pw_len"), "err");
         return;
     }
@@ -5462,8 +5517,8 @@ function cfgBytes() {
     var v = $("cfgedit").value,
         n = new Blob([v]).size;
     var el = $("cfgbytes");
-    el.textContent = n + " / 2048 " + t("sy_bytes");
-    el.style.color = (n > 2048 || cfgLongLine(v)) ? "var(--bad)" : "";
+    el.textContent = n + " / 4095 " + t("sy_bytes");
+    el.style.color = (n > 4095 || cfgLongLine(v)) ? "var(--bad)" : "";
     return n;
 }
 $("cfgedit").addEventListener("input", cfgBytes);
@@ -5574,7 +5629,7 @@ var CONF_OVERWRITE = [
     /^port\s+\d{1,2}(?!\s+(name|lldp)\b)/, /^port\s+\d{1,2}\s+name\b/,
     /^mirror\b/,
     /^lag\s+\d\b/, /^laghash\s+\d\b/, /^isolate\s+\d{1,2}\b/,
-    /^stp\s+(prio|hello|maxage|fwd|txhold|version)\b/,
+    /^stp\s+(prio|hello|maxage|fwd|txhold|version|pathcost|bpdu)\b/,
     /^stp\s+(port\s+\d{1,2}|lag\s+[1-8])\s+(edge|cost|prio|guard|filter|p2p)\b/,
     /^igmp\b/, /^mtu\s+\d{1,2}\b/, /^storm\s+\d{1,2}\s+(bcast|mcast|ucast|umcast)\b/,
 ];
@@ -5593,7 +5648,7 @@ function mergeConf(base, texts) {
             line = line.trim().replace(/\s+/g, " ");
             if (!line) return;
             var m;
-            if ((m = line.match(/^vlan (\d{1,4}) d$/))) {
+            if ((m = line.match(/^vlan (?!1 )(\d{1,4}) d$/))) {
                 drop(new RegExp("^vlan " + m[1] + "( |$)"));
                 return;
             }
@@ -5734,9 +5789,9 @@ function writeConfig(txt, title, fromLog) {
         info.textContent = t("cw_info", {
             n: bytes
         });
-        ok.disabled = bytes > 2048 || !!long;
+        ok.disabled = bytes > 4095 || !!long;
         warn.style.color = ok.disabled ? "var(--bad)" : "var(--warn)";
-        warn.textContent = bytes > 2048 ? t("cw_toolarge") : long ? t("cw_longline", long) : (unknown.length ? t("cw_unknown") + unknown.join(" | ") : "");
+        warn.textContent = bytes > 4095 ? t("cw_toolarge") : long ? t("cw_longline", long) : (unknown.length ? t("cw_unknown") + unknown.join(" | ") : "");
     }
     ed.addEventListener("input", refresh);
     refresh();
@@ -5788,18 +5843,16 @@ function doWriteConfig(txt, fromLog) {
 $("saveBtn").addEventListener("click", function() {
     toast(t("cw_collect"));
     Promise.all([
-        getText("/config").catch(function() {
-            return ""
-        }),
-        getText("/cmd_log").catch(function() {
-            return ""
-        }),
+        getText("/config"),
+        getText("/cmd_log"),
     ]).then(function(r) {
         var cur = r[0].replace(/\0[\s\S]*$/, "").split(/\r?\n/).map(function(l) {
             return l.trim().replace(/\s+/g, " ")
         }).filter(Boolean);
         var merged = mergeConf(cur, [r[1].replace(/\0[\s\S]*$/, "")]);
         writeConfig(merged.join("\n"), t("cw_save_title"), true);
+    }).catch(function(e) {
+        toast(e.message || String(e), "err")
     });
 });
 
@@ -5989,7 +6042,17 @@ function fwSettle(st, knownGood) {
     }
     setTimeout(probe, 3000);
 }
-tabHooks.fw = {};
+function fwCheck() {
+    if(!S.info.flash_size.trim().match(/^\d+\s*MB$/i)) {
+        $("fwinfo").innerHTML = '<span style="color:var(--bad)">\u2715 ' + t("fw_toosmall") + "</span>";
+        $("fwfile").disabled = true;
+    }
+}
+tabHooks.fw = {
+    enter: function() {
+        pollInfo().then(fwCheck).catch(function() {});
+    },
+};
 
 window.addEventListener("hashchange", function() {
     var id = location.hash.slice(1);
