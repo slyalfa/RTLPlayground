@@ -274,10 +274,16 @@ uint8_t cmd_parse_port(uint8_t idx) {
 		n = 2;
 	}
 #endif
-	if (!phys || phys > MACHINE_PHYS_PORTS)
+	if (!phys)
 		return 0;
+#if MACHINE_PHYS_PORTS != 9
+	/* With 9 ports the single-digit check above already bounds phys, and
+	 * SDCC (--Werror) rejects the always-false test as warning 110 */
+	if (phys > MACHINE_PHYS_PORTS)
+		return 0;
+#endif
 
-	port = machine.phys_to_log_port[phys - 1];
+	port =machine.phys_to_log_port[phys - 1];
 	// The tables must agree: a gap in the numbering maps to logical port 0
 	if (!MACHINE_PORT_VALID(port) || machine.log_to_phys_port[port] != phys)
 		return 0;
