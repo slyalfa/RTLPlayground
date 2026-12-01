@@ -155,8 +155,7 @@ void rtl837x_init(void) __banked
 				}
 				break;
 			case SDS_FIXED_LINK:
-				enum sds_modes mode = machine.sds_settings[sds].sds_settings_t.fl.mode;
-				sds_pcs_config(sds, mode, true);
+				// Brought up late by sds_fixed_link_init(), see there
 				break;
 			case SDS_SFP:
 			default:

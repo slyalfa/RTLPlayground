@@ -22,5 +22,7 @@ struct sds_tune {
 extern __xdata struct sds_tune sds_tune[SDS_TUNE_MAX];
 void sds_tune_clear(void) __banked;
 void sds_tune_apply(uint8_t sds) __banked;
+void sds_config_legacy(uint8_t sds, uint8_t mode) __banked;
+void sds_fixed_link_init(void) __banked;
 
 #endif

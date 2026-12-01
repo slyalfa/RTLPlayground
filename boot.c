@@ -16,6 +16,7 @@
 #include "machine.h"
 #include "phy.h"
 #include "boot.h"
+#include "rtl837x_serdes.h"
 #include "timer.h"
 
 extern __code const struct machine machine;
@@ -54,6 +55,141 @@ void sds_tune_apply(uint8_t sds) __banked
 		write_char(':'); print_short(sds_tune[i].val); write_char('\n');
 		sds_write_v(sds, sds_tune[i].page, sds_tune[i].reg, sds_tune[i].val);
 	}
+}
+
+
+/*
+ * The SerDes sequence RTLPlayground used before sds_pcs_config(): a fixed
+ * link (FIXED_LINK) between two chips on one board, e.g. the REM-8x
+ * backplane, comes up with it, where sds_pcs_config() leaves it down (no
+ * board used FIXED_LINK upstream). Run late, see sds_fixed_link_init().
+ */
+static void sds_config_mac_legacy(uint8_t sds, uint8_t mode)
+{
+	reg_read_m(RTL837X_REG_SDS_MODES);
+	sfr_data[0] = 0;
+	sfr_data[1] = 0;
+	switch (sds) {
+	case 0:
+		sfr_mask_data(0, 0x1f, mode);
+		break;
+	case 1:
+		sfr_mask_data(0, 0xe0, mode << 5);
+		sfr_mask_data(1, 0x03, mode >> 3);
+		break;
+	case 2:
+		sfr_mask_data(1, 0xfc, 0x02 << 2);
+	}
+	if (machine_detected.isRTL8373) // Set 3rd SERDES Mode to 0x2 for RTL8224
+		sfr_mask_data(1, 0xfc, 0x02 << 2);
+	else
+		sfr_data[2] &= 0x03;
+	reg_write_m(RTL837X_REG_SDS_MODES);
+	print_string("\nRTL837X_REG_SDS_MODES: ");
+	print_reg(RTL837X_REG_SDS_MODES);
+	print_string("\n");
+}
+
+
+
+/*
+ * Configure the SerDes of the SoC for a particular mode
+ * to connect to an SFP module or a PHY
+ * Valid modes are SDS_10GBASER, SDS_10G_USXGMII, SDS_2G5_SGMII, SDS_2500BASEX, SDS_SGMII and SDS_1000BASEX
+ * The SerDes ID may be 0 or 1 for RTL8272 and 0-2 for RTL8373
+ * SDS_10G_USXGMII is used for 10G Fiber, RTL8224 and RTL8261BE
+ */
+void sds_config_legacy(uint8_t sds, uint8_t mode) __banked
+{
+	print_string("sds_config sds: "); print_byte(sds); print_string(", mode: "); print_byte(mode); write_char('\n');
+
+	uint8_t page = 0;
+	uint16_t v = 0;
+
+	switch (mode) {
+	case SDS_SGMII:
+	case SDS_1000BASEX:
+		v = 0x0300;
+		page = 0x24;
+		break;
+	case SDS_2G5_SGMII:
+	case SDS_2500BASEX:
+		v = 0x0200;
+		page = 0x28;
+		break;
+	case SDS_10GBASER:
+	case SDS_10G_USXGMII:
+		v = 0x0200;
+		page = 0x2e;
+		break;
+	case SDS_100FX:
+		v = 0x0200;
+		page = 0x26;
+		break;
+	default:
+		print_string("Error in SDS Mode\n");
+		return;
+	}
+
+	sds_config_mac_legacy(sds, mode);
+
+	if (mode == SDS_10GBASER || mode == SDS_10G_USXGMII)
+		sds_write_v(sds, 0x21, 0x10, 0x4480); // Q002110:6480
+	else
+		sds_write_v(sds, 0x21, 0x10, 0x6480); // Q002110:6480
+
+	sds_write_v(sds, 0x21, 0x13, 0x0400); // Q002113:0400
+	sds_write_v(sds, 0x21, 0x18, 0x6d02); // Q002118:6d02
+	sds_write_v(sds, 0x21, 0x1b, 0x424e); // Q00211b:424e
+	sds_write_v(sds, 0x21, 0x1d, 0x0002); // Q00211d:0002
+	sds_write_v(sds, 0x36, 0x1c, 0x1390); // Q00361c:1390
+	sds_write_v(sds, 0x36, 0x14, 0x003f); // Q003614:003f
+
+	sds_write_v(sds, 0x36, 0x10, v); // Q003610:0200
+
+	if (page == 0x2e) {  // 10G Fiber / SDS_10G_USXGMII
+		sds_write_v(sds, page, 0x04, 0x0080); // Q012e04:0080
+		sds_write_v(sds, page, 0x06, 0x0408); // Q012e06:0408
+		sds_write_v(sds, page, 0x07, 0x020d); // Q012e07:020d
+		sds_write_v(sds, page, 0x09, 0x0601); // Q012e09:0601
+		sds_write_v(sds, page, 0x0b, 0x222c); // Q012e0b:222c
+		sds_write_v(sds, page, 0x0c, 0xa217); // Q012e0c:a217
+		sds_write_v(sds, page, 0x0d, 0xfe40); // Q012e0d:fe40
+		sds_write_v(sds, page, 0x15, 0xf5c1); // Q012e15:f5c1
+	} else {
+		sds_write_v(sds, page, 0x04, 0x0080); // Q002804:0080
+		sds_write_v(sds, page, 0x07, 0x1201); // Q002807:1201
+		sds_write_v(sds, page, 0x09, 0x0601); // Q002809:0601
+		sds_write_v(sds, page, 0x0b, 0x232c); // Q00280b:232c
+		sds_write_v(sds, page, 0x0c, 0x9217); // Q00280c:9217
+		sds_write_v(sds, page, 0x0f, 0x5b50); // Q00280f:5b50
+		sds_write_v(sds, page, 0x15, 0xe7c1); // Q002815:e7f1 BUG !
+	}
+
+	sds_write_v(sds, page, 0x16, 0x0443); // Q002816:0443 / Q012e16:0443
+	sds_write_v(sds, page, 0x1d, 0xabb0); // Q00281d:abb0 / Q012e1d:abb0
+
+
+	sds_write_v(sds, 0x06, 0x12, 0x5078); // Q000612:5078
+	sds_write_v(sds, 0x07, 0x06, 0x9401); // Q000706:9401
+	sds_write_v(sds, 0x07, 0x08, 0x9401); // Q000708:9401
+	sds_write_v(sds, 0x07, 0x0a, 0x9401); // Q00070a:9401
+	sds_write_v(sds, 0x07, 0x0c, 0x9401); // Q00070c:9401
+	sds_write_v(sds, 0x1f, 0x0b, 0x0003); // Q001f0b:0003
+	sds_write_v(sds, 0x06, 0x03, 0xc45c); // Q000603:c45c
+
+	if (mode != SDS_10G_USXGMII)
+		sds_write_v(sds, 0x06, 0x1f, 0x2100); // Q00061f:2100
+
+	if (mode == SDS_1000BASEX) {
+		sds_write_v(sds, 0x02, 0x04, 0x0020); 	// Q000204:0020
+		sds_write_v(sds, 0x00, 0x02, 0x73d0); 	// Q000002:73d0
+		sds_write_v(sds, 0x00, 0x04, 0x074d); 	// Q000004:074d
+		sds_write_v(sds, 0x20, 0x04, 0x0000); 	// Q002000:0000
+		sds_write_v(sds, 0x1f, 0x00, 0x0000); 	// Q001f00:0000
+	}
+
+	sds_tune_apply(sds);	// "sdstune" debug overrides
 }
 
 void early_boot_handle_button(void) __banked
@@ -219,8 +355,9 @@ void init_smi(void) __banked
 			if (usage == SDS_EPHY) {
 				// Set bit 6,7 to 0b01
 				SFR_DATA_0 = 0x55;
-			} else if (usage == SDS_SFP) {
-				// Set bit 6,7 to 0b00
+			} else if (usage == SDS_SFP || usage == SDS_FIXED_LINK) {
+				// Set bit 6,7 to 0b00: no PHY. A fixed link has none either,
+				// with 0b01 the MAC takes its link from a PHY that is not there
 				SFR_DATA_0 = 0x15;
 			}
 		} else { // sds == 1
@@ -398,4 +535,17 @@ void set_hostname_default(void) __banked
 	hostname[18] = hex[uip_ethaddr.addr[5] >> 4];
 	hostname[19] = hex[uip_ethaddr.addr[5] & 0xf];
 	hostname[20] = NUL;
+}
+
+
+/* Bring up the fixed links (FIXED_LINK) once the switch core runs, with
+ * sds_config_legacy() */
+void sds_fixed_link_init(void) __banked
+{
+	for (uint8_t sds = 0; sds < 2; sds++) {
+		if (machine.sds_settings[sds].usage != SDS_FIXED_LINK)
+			continue;
+		print_string("\nSDS "); print_byte(sds); print_string(": fixed link\n");
+		sds_config_legacy(sds, machine.sds_settings[sds].sds_settings_t.fl.mode);
+	}
 }

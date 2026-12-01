@@ -1822,6 +1822,7 @@ void main(void)
 
 	rtl837x_init();
 	delay(1000);
+	sds_fixed_link_init();	// After the core is up, like the old fixed SFP slots
 	if (machine.peer_mailbox)
 		peer_mbox_init();
 
