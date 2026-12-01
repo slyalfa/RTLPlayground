@@ -177,8 +177,8 @@ uint8_t port_xled_set(uint8_t phys, __xdata uint8_t on) __banked
 
 	if (!phys || phys > MACHINE_PHYS_PORTS)
 		return 1;
-	l = machine.phys_to_log_port[phys - 1];
-	if (!MACHINE_PORT_VALID(l) || machine.log_to_phys_port[l] != phys || !machine.port_xled[l])
+	l = phys_to_log_port(phys);	// -1 (0xff) if not our port
+	if (!MACHINE_PORT_VALID(l) || !machine.port_xled[l])
 		return 1;
 	pin = machine.port_xled[l] - 1;
 	if (!port_xled_boot[l]) {	// Boot polarity, before we touch it

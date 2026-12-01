@@ -8,38 +8,24 @@ __code const struct machine machine = {
        // .isRTL8373 = 0,
        // .min_port = 3,
        // .max_port = 8,
-        .n_sfp = 2,
-	.n_10g = 0,
         /* Numbered as one switch with the Low chip: copper 1-8, SFP+ 9-10,
          * the backplane 11-12. Ours: copper 5-8, SFP+ 10, backplane 12 */
-        .log_to_phys_port = {0, 0, 0, 10, 5, 6, 7, 8, 12},
-        .phys_to_log_port = {0, 0, 0, 0, 4, 5, 6, 7, 0, 3, 0, 8},
-        .is_sfp = {0, 0, 0, 2, 0, 0, 0, 0, 1},
+        .log_to_phys_port = {NOP, NOP, NOP, 10, 5, 6, 7, 8, 12},
 
-        /* Backplane (12) UTX_0 */
-        .sfp_port[0].pin_detect = GPIO37,
-        //.sfp_port[0].pin_detect = GPIO_NA,// for test ing 
-        .sfp_port[0].pin_los = GPIO_NA,
-        .sfp_port[0].pin_tx_disable = GPIO_NA,
-        .sfp_port[0].sds = 1,
-        /* Switch-to-switch link to the Low chip's SDS 0 (sheet 18), no cage/EEPROM:
-         * bring up SDS 1 as 10GBASE-R at boot */
-        .sfp_port[0].fixed_mode = SDS_10GR,
-        /* No 2e/15 tune needed: the earlier flapping was supply noise on
-         * +0.95_IND_B (fixed by 10uF instead of 1uF after the ferrite bead);
-         * 0xf2c1..0xf5c1 all give a clean link with that rework. */
-        //.sfp_port[0].fixed_mode = SDS_10GR, // testing on good SPF module 
-        .sfp_port[0].i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
-
-        /* SFP+ cage (10) UTX_1 */
-        //.sfp_port[1].pin_detect = GPIO38,
-        .sfp_port[1].pin_detect = GPIO_NA,
-        .sfp_port[1].pin_los = GPIO_NA,
-        .sfp_port[1].pin_tx_disable = GPIO_NA,
-        .sfp_port[1].sds = 0,
+        /* SFP+ cage (10) on SDS 0 (UTX_1); its detect pin is not wired
+         * (GPIO38 was tried) */
+        .sds_settings[0].usage = SDS_SFP,
+        .sds_settings[0].sds_settings_t.sfp.pin_detect = GPIO_NA,
+        .sds_settings[0].sds_settings_t.sfp.pin_los = GPIO_NA,
+        .sds_settings[0].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
         // gpio39 == MSDA4
-        .sfp_port[1].i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
+        .sds_settings[0].sds_settings_t.sfp.i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
 
+        /* Backplane (12) on SDS 1 (UTX_0): hardwired 10G link to the Low
+         * chip's SDS 0 (sheet 18), no cage/EEPROM. No 2e/15 tune needed: the
+         * earlier flapping was supply noise on +0.95_IND_B (fixed by 10uF
+         * instead of 1uF after the ferrite bead) */
+        .sds_settings[1] = FIXED_LINK(SDS_10GBASER),
 
         .reset_pin = GPIO_NA,
         /* Managed by the Low chip over I2C (our slave interface, pins 134/136,

@@ -3,31 +3,20 @@
 __code const struct machine machine = {
 	MACHINE_COMMON_SETTING,
        // .machine_name = "Thirdwave REMs Low ",
-        .n_sfp = 2,
-	.n_10g = 0,
         /* Numbered as one switch with the High chip: copper 1-8, SFP+ 9-10,
          * the backplane 11-12. Ours: copper 1-4, SFP+ 9, backplane 11 */
-        .log_to_phys_port = {0, 0, 0, 11, 1, 2, 3, 4, 9},
-        .phys_to_log_port = {4, 5, 6, 7, 0, 0, 0, 0, 8, 0, 3, 0},
-        .is_sfp = {0, 0, 0, 2, 0, 0, 0, 0, 1},
+        .log_to_phys_port = {NOP, NOP, NOP, 11, 1, 2, 3, 4, 9},
 
-        /* Right SFP+ (9) UTX_0 */
-        .sfp_port[0].pin_detect = GPIO37,
-        .sfp_port[0].pin_los = GPIO_NA,
-        .sfp_port[0].pin_tx_disable = GPIO_NA,
-        .sfp_port[0].sds = 1,
-        .sfp_port[0].i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
+        /* Backplane (11) on SDS 0 (UTX_1): hardwired 10G link to the High
+         * chip's SDS 1, no cage/EEPROM */
+        .sds_settings[0] = FIXED_LINK(SDS_10GBASER),
 
-        /* Backplane (11) UTX_1 */
-        .sfp_port[1].pin_detect = GPIO_NA,
-        .sfp_port[1].pin_los = GPIO_NA,
-        .sfp_port[1].pin_tx_disable = GPIO_NA,
-        .sfp_port[1].sds = 0,
-        /* Hardwired 10G link, no cage/EEPROM: bring up SDS 0 as 10GBASE-R at boot */
-        .sfp_port[1].fixed_mode = SDS_10GR,
-        // gpio39 == MSDA4
-        .sfp_port[1].i2c = I2CBUS( GPIO39_I2C_SDA4, GPIO40_I2C_SCL3_MDC1 ),
-
+        /* Right SFP+ (9) on SDS 1 (UTX_0) */
+        .sds_settings[1].usage = SDS_SFP,
+        .sds_settings[1].sds_settings_t.sfp.pin_detect = GPIO37,
+        .sds_settings[1].sds_settings_t.sfp.pin_los = GPIO_NA,
+        .sds_settings[1].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
+        .sds_settings[1].sds_settings_t.sfp.i2c = I2CBUS( GPIO41_I2C_SDA3_MDIO1, GPIO40_I2C_SCL3_MDC1 ),
 
         .reset_pin = GPIO_NA,
         /* SCL0/SDA0 (pins 138/142) go to the High chip's slave interface

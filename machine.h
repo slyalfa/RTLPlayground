@@ -2,6 +2,8 @@
 #define _MACHINE_H_
 
 #include <stdint.h>
+#include <stdbool.h>
+#include "rtl837x_serdes.h"
 
 #define MACHINE_STR_HELPER(x)  #x
 #define MACHINE_STR(x) MACHINE_STR_HELPER(x)
@@ -108,47 +110,74 @@ struct high_leds {
 	uint8_t reserved : 2;
 };
 
-/*
- * One SerDes register override from the board file, written inside sds_config()
- * after its built-in values whenever the SerDes is set up in the given mode.
- * Use SDS_TUNE(); entries not given in the board file are zero = unused, so the
- * built-in defaults apply.
- */
-struct sds_reg {
-	uint8_t mode;	// SDS_* mode this applies to, 0 = unused entry
-	uint8_t page;
-	uint8_t reg;
-	uint16_t val;
+// Port/Mac not used/connected,
+#define NOP (0xFF)
+#define IS_PHYS_PORT_INVALID(port) (port == NOP)
+
+// SDSx in on PORT/MACx
+#define MAC_SDS0 (3)
+#define MAC_SDS1 (8)
+
+enum sds_type {
+	SDS_UNUSED = 0, 
+	SDS_SFP,
+	SDS_EPHY,
+	SDS_FIXED_LINK,
+
+	// Used as error code
+	SDS_NOT_A_SDS_PORT = -1
 };
-#define SFP_TUNE_MAX	4
-#define SDS_TUNE(m, p, r, v)	{ .mode = (m), .page = (p), .reg = (r), .val = (v) }
+
+
+// External PHY types.
+enum phy_type {
+	RTL8224,   // Default 4-port 2.5Gbit PHY which normally used with a RTL8373
+	RTL8221B,  // 1-port 2.5Gbit PHY
+	RTL8261BE, // 1-port  10gbit PHY
+};
 
 struct sfp_port
 {
 	uint8_t pin_detect; // gpio number 0-63, 0xFF = don't have it?
 	uint8_t pin_los; // gpio number 0-63, 0xFF = don't have it?
 	uint8_t pin_tx_disable; // gpio number 0-63, 0xFF = not present
-	uint8_t sds;
-	uint8_t i2c;
-	// 0: normal SFP cage, the SerDes is configured from the module EEPROM on insertion.
-	// Otherwise an SDS_* mode (e.g. SDS_10GR): the slot is hardwired to a device with
-	// no EEPROM. The SerDes is set to this mode at boot and module detection is skipped.
-	uint8_t fixed_mode;
-	// Optional per-slot SerDes overrides, e.g. to lower the drive on short traces:
-	// .sfp_port[0].tune = { SDS_TUNE(SDS_10GR, 0x2e, 0x15, 0xf2c1) },
-	struct sds_reg tune[SFP_TUNE_MAX];
+	uint8_t i2c; // I2C-bus, use the I2C-BUS-macro.
+};
+
+struct ext_phy
+{
+	enum phy_type type;
+	uint8_t phy_addr;
+	uint8_t reset_pin;
+	__code const void * settings; // Extra settings for the external PHY. Null means no settings.
+};
+
+struct fixed_link
+{
+	enum sds_modes mode;
+};
+
+struct sds_settings {
+	enum sds_type usage;
+	union {
+		struct sfp_port sfp;
+		struct ext_phy  ephy;
+		struct fixed_link fl;
+	} sds_settings_t;
 };
 
 struct machine {
 	char machine_name[30];
 	uint8_t isRTL8373;
-	uint8_t n_sfp;
-	uint8_t n_10g;
 	uint8_t log_to_phys_port[9];
-	uint8_t phys_to_log_port[MACHINE_PHYS_PORTS]; // Starts at 0 for port 1, 0 = not ours if log_to_phys_port disagrees
-	uint8_t is_sfp[9];  // 0 for non-SFP ports 1 or 2 for the I2C port number
-	// sfp_port[0] is the first SFP-port from the left on the device, sfp_port[1] the next if present 
-	struct sfp_port sfp_port[2];
+	// sds_settings[0] is directly linked to MAC 3 / SDS0 (MAC_SDS0)
+	// sds_settings[1] is directly linked to MAC 8 / SDS1 (MAC_SDS1)
+	// sfp_port struct holds the settings for the devices connected to the SDSx-port.
+	// - In case of 
+	//   - SFP-CAGE use struct sfp_port.
+	//   - External PHY, MDIO-address, max-linkspeed etc, use struct ext_phy.
+	//   - Fixed-link, linkspeed, use struct fixed_link.
+	struct sds_settings sds_settings[2];
 	uint8_t reset_pin;
 	struct high_leds high_leds;
 	// Defines which led-set (0-3) will be used for given logical port
@@ -186,8 +215,6 @@ struct machine {
 	// overridden" and keeps the reset default, which every board without
 	// mirrored pairs relies on.
 	uint8_t mdi_cfg;
-	// RTL8261BE SerDes lane polarity (MMD30 0xc1) per board, 0 = no inversion
-	uint8_t rtl8261_sds_inv;
 };
 
 struct machine_runtime
@@ -196,6 +223,69 @@ struct machine_runtime
 	uint8_t isN : 1;
 };
 
+#define EPHY_RTL8224(pin_reset)           \
+    {                                     \
+        .usage = SDS_EPHY,                \
+        .sds_settings_t = {               \
+            .ephy = {                     \
+                .type      = RTL8224,     \
+                .phy_addr  = 0,       	  \
+				.reset_pin = (pin_reset)  \
+            }                             \
+        }                                 \
+    }
+
+// Datasheet say if the PHY_AD[3] are pulled down the phy_addr is forced to 1.
+// But the phy don't reply on 1, so it is really zero.
+// Note: that force the hardware address to non-zero, phy replies fine on that address.
+//       But also to zero, because it supports zero as a boardcast address.
+//       This can be disables via a sw-setting.
+// 		 When hw-address = 0, then the phy still replies on 0 even when boardcast is disables.
+//       When hw-address >= 0, only replies on 0 when boardcast-bit is enabled.
+#define PHY_ADDR_RTL8221B_DEFAULT 0
+
+#define EPHY_RTL8221B(phy_address, pin_reset)     \
+    {                                             \
+        .usage = SDS_EPHY,                        \
+        .sds_settings_t = {                       \
+            .ephy = {                             \
+                .type      = RTL8221B,            \
+                .phy_addr  = (phy_address),       \
+                .reset_pin = (pin_reset)          \
+            }                                     \
+        }                                         \
+	}
+
+#define PHY_ADDR_RTL8261BE_MAC3_DEFAULT 0
+#define PHY_ADDR_RTL8261BE_MAC8_DEFAULT 16
+
+#define EPHY_RTL8261BE(phy_address, pin_reset, settings_ptr) \
+    {                                             \
+        .usage = SDS_EPHY,                        \
+        .sds_settings_t = {                       \
+            .ephy = {                             \
+                .type      = RTL8261BE,           \
+                .phy_addr  = (phy_address),       \
+                .reset_pin = (pin_reset),         \
+                .settings  = ((const __code void *)(&settings_ptr)) \
+            }                                     \
+        }                                         \
+    }
+
+#define FIXED_LINK(sds_mode)        \
+    {                               \
+        .usage = SDS_FIXED_LINK,    \
+        .sds_settings_t = {         \
+            .fl = {                 \
+                .mode = (sds_mode), \
+            }                       \
+        }                           \
+    }
+
 void machine_custom_init(void) __banked;
+int8_t phys_to_log_port(uint8_t phys_port);
+bool is_slot_sfp(uint8_t slot);
+int8_t port_to_sds(uint8_t log_port);
+enum sds_type port_to_sds_usage(uint8_t log_port);
 
 #endif

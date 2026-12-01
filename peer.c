@@ -424,12 +424,9 @@ bool peer_json_raw(__xdata uint8_t *path) __banked
  * Ours are the numbers our own tables use, High has the others up to PEER_PORTS. */
 static uint8_t peer_side(uint8_t p)
 {
-	__xdata uint8_t l;
-
 	if (!p || p > PEER_PORTS)
 		return 0;
-	l = machine.phys_to_log_port[p - 1];
-	return MACHINE_PORT_VALID(l) && machine.log_to_phys_port[l] == p ? 1 : 2;
+	return phys_to_log_port(p) >= 0 ? 1 : 2;
 }
 
 
@@ -791,9 +788,7 @@ bool peer_route(void) __banked
 	} else if (cmd_words_len == 1 && (w_is(0, "temp") || w_is(0, "version")
 				   || w_is(0, "l2") || w_is(0, "lldp"))) {
 		goto after;
-	} else if (cmd_words_len == 1 && w_is(0, "sfp")) {
-		peer_tf_prefix = "Slot ";
-		peer_tf_add = machine.n_sfp;
+	} else if (cmd_words_len == 1 && w_is(0, "sfp")) {	// Lists by port number
 		goto after;
 	} else if (cmd_words_len == 2 && w_is(1, "show") && w_is(0, "lag")) {
 		peer_tf_prefix = " ";
@@ -805,7 +800,8 @@ bool peer_route(void) __banked
 		goto after;
 	}
 
-	if (w_is(0, "port") || w_is(0, "mtu") || w_is(0, "pvid") || w_is(0, "storm") || w_is(0, "portled")) {
+	if (w_is(0, "port") || w_is(0, "mtu") || w_is(0, "pvid") || w_is(0, "storm") || w_is(0, "portled")
+	    || w_is(0, "sfp")) {	// sfp <port> <speed>
 		w = 1;
 		goto single;
 	} else if ((w_is(0, "eee") || w_is(0, "bw")) && cmd_words_len > 2) {
@@ -814,17 +810,6 @@ bool peer_route(void) __banked
 	} else if (w_is(0, "stp") && w_is(1, "port")) {
 		w = 2;
 		goto single;
-	} else if (w_is(0, "sfp")) {
-		p = r_port(1);
-		if (p <= machine.n_sfp || p > 2 * machine.n_sfp)
-			return false;
-		r_hi = 1;
-		r_word(0);
-		r_char(' ');
-		r_char('0' + p - machine.n_sfp);
-		r_line = 1;
-		r_copy(route_end);
-		goto send;
 	} else if (w_is(0, "isolate")) {
 		p = r_port(1);
 		side = r_side(p);
