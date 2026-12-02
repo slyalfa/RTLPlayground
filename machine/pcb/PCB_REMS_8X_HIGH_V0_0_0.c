@@ -9,8 +9,9 @@ __code const struct machine machine = {
        // .min_port = 3,
        // .max_port = 8,
         /* Numbered as one switch with the Low chip: copper 1-8, SFP+ 9-10,
-         * the backplane 11-12. Ours: copper 5-8, SFP+ 10, backplane 12 */
-        .log_to_phys_port = {NOP, NOP, NOP, 10, 5, 6, 7, 8, 12},
+         * the backplane 11-12. Ours: copper 5-8 (port 5 is logical 6, 6 is
+         * 4, 7 is 5, 8 is 7), SFP+ 10, backplane 12 */
+        .log_to_phys_port = {NOP, NOP, NOP, 10, 6, 7, 5, 8, 12},
 
         /* SFP+ cage (10) on SDS 0 (UTX_1); its detect pin is not wired
          * (GPIO38 was tried) */
@@ -42,8 +43,8 @@ __code const struct machine machine = {
                 .enable = LED_28_SYS
         },
         .port_led_set = { 0, 0, 0, 1, 0, 0, 0, 0, 1},
-        /* Spare LEDs, lit while the port delivers PoE: port 5 D1215 (LED_6),
-         * port 6 D1202 (LED_4), port 7 D1213 (LED_3); port 8 goes to the
+        /* Spare LEDs, lit while the port delivers PoE: port 6 D1215 (LED_6),
+         * port 7 D1202 (LED_4), port 5 D1213 (LED_3); port 8 goes to the
          * on-board ESP32, without PoE */
         .port_xled = { 0, 0, 0, 0, XLED(6), XLED(4), XLED(3), 0, 0 },
         .led_sets = {
