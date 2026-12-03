@@ -1,7 +1,13 @@
 ip 192.168.11.250
 gw 192.168.11.4
 netmask 255.255.255.0
+poe port 1 on
+poe port 2 on
+poe port 3 on
 poe port 4 on
+poe port 5 on
+poe port 6 on
+poe port 7 on
 lldp on
 port 6 name REMS_port6
 hostname REM-8x
