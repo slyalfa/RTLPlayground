@@ -15,7 +15,17 @@
 set -e
 
 cd "$(dirname "$0")"
-TTY=/dev/ttyUSB0
+# The passthru ESP32's USB port moves around: TTY overrides, otherwise
+# rem8x-ports.py from the REMs-8x repo (REM8X_PORTS) finds it.
+PORTS_TOOL=${REM8X_PORTS:-/hd/ai/REMs-8x/tools/rem8x-ports.py}
+if [ -z "$TTY" ]; then
+	if [ -x "$PORTS_TOOL" ]; then
+		TTY=$("$PORTS_TOOL" esp-a)
+	else
+		TTY=/dev/ttyUSB0
+	fi
+fi
+echo "Passthru on $TTY"
 
 # Flash one switch: low or high
 flash_one() {
