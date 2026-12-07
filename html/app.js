@@ -2597,7 +2597,9 @@ function postCmd(cmd, quiet) {
         if (!r.ok) throw new Error(((r.body || "").split("\n")[0]) || t("t_rejected", {
             c: cmd
         }));
-        if (isConfCmd(cmd.trim())) setDirty(true);
+        if (cmd.split("\n").some(function(l) {
+                return isConfCmd(l.trim())
+            })) setDirty(true);
         if (!quiet) toast(t("t_applied", {
             c: cmd
         }), "ok");
@@ -4076,7 +4078,22 @@ function isoMerge(s, pi) {
     });
 }
 
+var vlanRun = null, vlanNext = null;
+
 function vlanRefresh() {
+    if (!vlanRun)
+        return vlanRun = vlanFill().finally(function() {
+            vlanRun = null;
+        });
+    if (!vlanNext)
+        vlanNext = vlanRun.catch(function() {}).then(function() {
+            vlanNext = null;
+            return vlanRefresh();
+        });
+    return vlanNext;
+}
+
+function vlanFill() {
     var tb = $("vtable").tBodies[0];
     tb.style = "cursor:pointer;"
     return getJSON("/vlanlist.json").then(function(d) {
