@@ -13,10 +13,10 @@ __code const struct machine machine = {
          * 4, 7 is 5, 8 is 7), SFP+ 10, backplane 12 */
         .log_to_phys_port = {NOP, NOP, NOP, 10, 6, 7, 5, 8, 12},
 
-        /* SFP+ cage (10) on SDS 0 (UTX_1); its detect pin is not wired
-         * (GPIO38 was tried) */
+        /* SFP+ cage (10) on SDS 0 (UTX_1); MOD_ABS on GPIO38_B via SH1804
+         * (sheet 18), low while a module is in */
         .sds_settings[0].usage = SDS_SFP,
-        .sds_settings[0].sds_settings_t.sfp.pin_detect = GPIO_NA,
+        .sds_settings[0].sds_settings_t.sfp.pin_detect = GPIO38,
         .sds_settings[0].sds_settings_t.sfp.pin_los = GPIO_NA,
         .sds_settings[0].sds_settings_t.sfp.pin_tx_disable = GPIO_NA,
         // gpio39 == MSDA4
