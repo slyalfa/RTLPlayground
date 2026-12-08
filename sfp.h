@@ -2,6 +2,7 @@
 #define SFP_H
 
 #define SFP_WAKE_TICKS	100
+#define SFP_PROBE_TICKS	200	/* EEPROM probe of a cage without a detect pin: 1 s */
 
 extern __xdata uint8_t sfp_pins_last;
 extern __xdata char sfp_module_vendor[2][17];

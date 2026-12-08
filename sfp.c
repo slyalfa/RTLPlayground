@@ -33,6 +33,9 @@ __xdata uint8_t sfp_speed[2];
 __xdata uint8_t sfp_quirks[2];
 __xdata struct timer sfp_wake[2];
 __xdata uint8_t sfp_wake_pending[2];
+__xdata struct timer sfp_probe[2];
+__xdata uint8_t sfp_probe_missing[2];
+__xdata char sfp_probe_serial[17];
 
 
 __code enum sfp_quirk {
@@ -197,6 +200,43 @@ static bool sfp_module_read(uint8_t sfp)
 }
 
 
+/*
+ * Is the cage empty? Read from the module detect pin. A cage without one
+ * (pin_detect GPIO_NA, e.g. the REM-8x High chip's) asks the module's EEPROM
+ * every SFP_PROBE_TICKS instead: no answer = empty. A different serial number
+ * means the module was swapped between two probes; that counts as empty once,
+ * so the new module is read like a newly inserted one.
+ */
+static bool sfp_missing(uint8_t sds)
+{
+	uint8_t pin = machine.sds_settings[sds].sds_settings_t.sfp.pin_detect;
+
+	if (pin != GPIO_NA)
+		return gpio_pin_test(pin);
+	if (!timer_expired(&sfp_probe[sds]))
+		return sfp_probe_missing[sds];
+	timer_set(&sfp_probe[sds], SFP_PROBE_TICKS);
+
+	if (!sfp_read_field(sfp_probe_serial, sds, 68, 16)) {
+		sfp_probe_missing[sds] = 1;
+	} else {
+		bool known = !(sfp_pins_last & (0x1 << (sds << 2))) && !sfp_wake_pending[sds];
+		sfp_probe_missing[sds] = 0;
+		if (known) {
+			for (uint8_t i = 0; i < 17; i++) {
+				if (sfp_probe_serial[i] != sfp_module_serial[sds][i]) {
+					sfp_probe_missing[sds] = 1;
+					break;
+				}
+				if (!sfp_probe_serial[i])
+					break;
+			}
+		}
+	}
+	return sfp_probe_missing[sds];
+}
+
+
 void handle_sfp(void) __banked
 {
 	for (__xdata uint8_t sds = 0; sds < 2; sds++) {
@@ -205,7 +245,7 @@ void handle_sfp(void) __banked
 
 		__xdata uint8_t port = sds == 1 ? MAC_SDS1 : MAC_SDS0;
 
-		if (!gpio_pin_test(machine.sds_settings[sds].sds_settings_t.sfp.pin_detect)) {
+		if (!sfp_missing(sds)) {
 			if (sfp_pins_last & (0x1 << (sds << 2))) {
 				sfp_pins_last &= ~(0x01 << (sds << 2));
 				print_string("\n<MODULE INSERTED>  port: "); print_phys_port(port); write_char('\n');
